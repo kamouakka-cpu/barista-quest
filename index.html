@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barista Quest — DryBoost</title>
+<meta name="description" content="Barista training for a coffee trike: 28-day program, shot coach, steam timer, latte-art ladder, photo progress and a 55-drink menu. English and Arabic.">
+<meta name="theme-color" content="#14100E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Barista Quest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Outfit:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap hdr">
+    <button class="lvlring" id="lvlBadge" aria-label="level">
+      <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" class="rbg"/><circle cx="24" cy="24" r="21" class="rfg" id="lvlArc"/></svg>
+      <b id="lvlNum">1</b>
+    </button>
+    <div class="hdr-mid">
+      <div class="hdr-title" id="lvlName">Apprentice</div>
+      <div class="xptxt" id="xpTxt">0 XP</div>
+    </div>
+    <div class="streak" id="streakBox"><b id="streakN">0</b><span data-ui="streak">streak</span></div>
+    <button class="iconbtn" id="setBtn" aria-label="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1A1.7 1.7 0 007 19.4a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00-1.2-2.9H1a2 2 0 110-4h.1A1.7 1.7 0 002.6 7a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H7a1.7 1.7 0 001-1.6V1a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V7a1.7 1.7 0 001.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" transform="translate(1 1) scale(0.92)"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===== TODAY ===== -->
+<section class="panel on" id="p-today">
+  <div class="dayhero">
+    <div class="weektag" id="weekTag"></div>
+    <div class="daynum" id="dayNum"></div>
+    <div class="mission" id="missionT"></div>
+    <ul class="mlist" id="missionL"></ul>
+  </div>
+  <button class="btn btn-pri" id="doneBtn"></button>
+
+  <div class="card">
+    <div class="eyebrow" data-ui="run28"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sShots">0</b><span data-ui="shots"></span></div>
+    <div class="stat"><b id="sPerfect">0</b><span data-ui="perfect"></span></div>
+    <div class="stat"><b id="sPours">0</b><span data-ui="pours"></span></div>
+    <div class="stat"><b id="sPhotos">0</b><span data-ui="photos"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" data-ui="badges"></div>
+    <div class="badges" id="badges"></div>
+  </div>
+</section>
+
+<!-- ===== LEARN ===== -->
+<section class="panel" id="p-learn">
+  <div class="seg2" id="learnSeg">
+    <button data-s="modules" class="sel" data-ui="lessons"></button>
+    <button data-s="card" data-ui="quickcard"></button>
+  </div>
+  <div id="moduleList"></div>
+  <div id="cardView" style="display:none"></div>
+</section>
+
+<!-- ===== BREW ===== -->
+<section class="panel" id="p-brew">
+  <div class="seg2" id="brewSeg">
+    <button data-s="shot" class="sel" data-ui="shot"></button>
+    <button data-s="milk" data-ui="milk"></button>
+  </div>
+
+  <div id="shotView">
+    <div class="card">
+      <div class="eyebrow" data-ui="logshot"></div>
+      <p class="sub mb" data-ui="logshotsub"></p>
+      <div class="steprow">
+        <div class="lab"><b data-ui="dosein"></b><span data-ui="dosetarget"></span></div>
+        <div class="stepper"><button data-f="dose" data-d="-0.5">−</button><div class="val"><span id="vDose">17.5</span><em>g</em></div><button data-f="dose" data-d="0.5">+</button></div>
+      </div>
+      <div class="steprow">
+        <div class="lab"><b data-ui="yieldout"></b><span data-ui="yieldtarget"></span></div>
+        <div class="stepper"><button data-f="yld" data-d="-1">−</button><div class="val"><span id="vYield">35</span><em>g</em></div><button data-f="yld" data-d="1">+</button></div>
+      </div>
+      <div class="steprow">
+        <div class="lab"><b data-ui="time"></b><span data-ui="timetarget"></span></div>
+        <div class="stepper"><button data-f="time" data-d="-1">−</button><div class="val"><span id="vTime">27</span><em>s</em></div><button data-f="time" data-d="1">+</button></div>
+      </div>
+      <div class="ratio"><span data-ui="ratio"></span><b id="vRatio">1 : 2.0</b></div>
+      <div class="eyebrow" data-ui="howtaste"></div>
+      <div class="taste">
+        <button class="tbtn" data-t="sour"><span class="ico">⚡</span><b data-ui="sour"></b><span class="tsub" data-ui="soursub"></span></button>
+        <button class="tbtn" data-t="good"><span class="ico">✦</span><b data-ui="sweet"></b><span class="tsub" data-ui="sweetsub"></span></button>
+        <button class="tbtn" data-t="bitter"><span class="ico">🔥</span><b data-ui="bitter"></b><span class="tsub" data-ui="bittersub"></span></button>
+      </div>
+      <button class="btn btn-pri" id="logBtn" data-ui="getverdict"></button>
+    </div>
+    <div id="verdictBox"></div>
+    <div class="card" id="logCard" style="display:none">
+      <div class="eyebrow" data-ui="lastshots"></div>
+      <ul class="log" id="logList"></ul>
+    </div>
+  </div>
+
+  <div id="milkView" style="display:none">
+    <div class="card">
+      <div class="eyebrow" data-ui="steamtimer"></div>
+      <div class="seg" id="drinkSeg">
+        <button data-d="cap" class="sel">Cappuccino</button>
+        <button data-d="latte">Latte</button>
+        <button data-d="flat">Flat white</button>
+      </div>
+      <div class="timer">
+        <div class="ring">
+          <svg viewBox="0 0 216 216" width="216" height="216">
+            <circle cx="108" cy="108" r="96" stroke="#2B231E" stroke-width="13" fill="none"/>
+            <circle id="prog" cx="108" cy="108" r="96" stroke="#E0A458" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="603"/>
+          </svg>
+          <div class="face"><div>
+            <div class="phase" id="phase"></div>
+            <div class="phasesub" id="phaseSub"></div>
+            <div class="tsec" id="tsec"></div>
+          </div></div>
+        </div>
+      </div>
+      <button class="btn btn-pri" id="steamBtn"></button>
+    </div>
+    <div id="milkCues"></div>
+  </div>
+</section>
+
+<!-- ===== ART ===== -->
+<section class="panel" id="p-art">
+  <div class="seg" id="artSeg">
+    <button data-s="ladder" class="sel" data-ui="ladder"></button>
+    <button data-s="trainer" data-ui="trainer"></button>
+    <button data-s="gallery" data-ui="gallery"></button>
+  </div>
+
+  <div id="trainerView" style="display:none">
+    <div class="chips" id="patChips"></div>
+    <div class="card">
+      <div class="stage"><svg id="pourSvg" viewBox="0 0 340 260" width="100%"></svg></div>
+      <div class="phaseline"><b id="pPhase"></b><span id="pHint"></span></div>
+      <div class="track"><div class="trackfill" id="pTrack"></div></div>
+      <div class="ctrls">
+        <button class="cbtn" id="pPlay"></button>
+        <button class="cbtn" id="pStep" data-ui="step"></button>
+        <div class="toggle2" id="spdTog"><button data-v="0.45" data-ui="slow"></button><button data-v="1" class="sel" data-ui="normal"></button></div>
+      </div>
+    </div>
+    <p class="sub tc note-small" data-ui="trainernote"></p>
+  </div>
+
+  <div id="ladderView"></div>
+  <div id="galleryView" style="display:none">
+    <button class="btn btn-pri" id="addPhotoBtn" data-ui="addphoto"></button>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+    <div id="compareBox"></div>
+    <div class="eyebrow mt" id="galHead"></div>
+    <div class="grid" id="photoGrid"></div>
+    <p class="sub tc" id="galEmpty" data-ui="galempty"></p>
+    <p class="sub tc note-small" data-ui="photonote"></p>
+  </div>
+</section>
+
+<!-- ===== MENU ===== -->
+<section class="panel" id="p-menu">
+  <div class="chips" id="chips"></div>
+  <div id="drinkList"></div>
+  <div id="seasonList" style="display:none"></div>
+</section>
+
+</main>
+
+<nav>
+  <button class="on" data-p="today"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg><span data-ui="tabToday"></span></button>
+  <button data-p="learn"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2z"/><path d="M9 8h7M9 12h5"/></svg><span data-ui="tabLearn"></span></button>
+  <button data-p="brew"><svg viewBox="0 0 24 24"><path d="M4 8h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M17 9h2a2.5 2.5 0 010 5h-2"/><path d="M7 3v2M11 2v3M15 3v2"/></svg><span data-ui="tabBrew"></span></button>
+  <button data-p="art"><svg viewBox="0 0 24 24"><path d="M12 20s-6-4.2-6-8.4A3.6 3.6 0 0112 9a3.6 3.6 0 016 2.6C18 15.8 12 20 12 20z"/></svg><span data-ui="tabArt"></span></button>
+  <button data-p="menu"><svg viewBox="0 0 24 24"><path d="M5 3h11a2 2 0 012 2v16H7a2 2 0 01-2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span data-ui="tabMenu"></span></button>
+</nav>
+
+<!-- sheets -->
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="setSheet">
+  <div class="grab"></div>
+  <h3 data-ui="settings"></h3>
+  <div class="setrow">
+    <span data-ui="language"></span>
+    <div class="toggle2" id="langTog"><button data-l="en">English</button><button data-l="ar">العربية</button></div>
+  </div>
+  <div class="setrow">
+    <span data-ui="sound"></span>
+    <div class="toggle2" id="sndTog"><button data-v="1" data-ui="on"></button><button data-v="0" data-ui="off"></button></div>
+  </div>
+  <div class="setrow" id="installRow" style="display:none">
+    <span data-ui="installapp"></span>
+    <div class="toggle2"><button id="installBtn" class="sel" data-ui="install"></button></div>
+  </div>
+  <div class="setrow col">
+    <span class="sub" data-ui="sharenote"></span>
+  </div>
+  <div class="setrow col">
+    <div class="eyebrow mt" data-ui="backup"></div>
+    <button class="btn btn-ghost" id="expBtn" data-ui="exportphotos"></button>
+    <button class="btn btn-ghost" id="impBtn" data-ui="importphotos"></button>
+    <input type="file" id="impInput" accept="application/json,.json" hidden>
+  </div>
+  <div class="setrow col">
+    <span class="sub" id="verLine"></span>
+  </div>
+  <p class="sub" style="margin:0 0 8px" data-ui="resetnote"></p>
+  <button class="btn btn-ghost danger" id="resetBtn" data-ui="reset"></button>
+  <button class="btn btn-ghost" id="closeSet" data-ui="close"></button>
+</div>
+
+<div class="sheet" id="phSheet">
+  <div class="grab"></div>
+  <h3 data-ui="savephoto"></h3>
+  <img id="phPreview" alt="">
+  <div class="eyebrow" data-ui="whichdrink"></div>
+  <div class="chips" id="phType"></div>
+  <div class="eyebrow" data-ui="howdidgo"></div>
+  <div class="taste t2">
+    <button class="tbtn" data-ok="1"><span class="ico">✓</span><b data-ui="landed"></b></button>
+    <button class="tbtn" data-ok="0"><span class="ico">↻</span><b data-ui="practice"></b></button>
+  </div>
+  <button class="btn btn-pri" id="phSave" data-ui="save"></button>
+  <button class="btn btn-ghost" id="phCancel" data-ui="cancel"></button>
+</div>
+
+<div class="viewer" id="viewer">
+  <button class="vclose" id="vClose">✕</button>
+  <img id="vImg" alt="">
+  <div class="vmeta" id="vMeta"></div>
+  <button class="btn btn-ghost danger" id="vDel" data-ui="delete"></button>
+</div>
+
+<div class="sheet" id="vidSheet">
+  <div class="grab"></div>
+  <h3 data-ui="video"></h3>
+  <div id="vidTarget" class="eyebrow"></div>
+  <button class="btn btn-ghost" id="vidClipBtn" data-ui="addclip"></button>
+  <input type="file" id="vidInput" accept="video/*" capture="environment" hidden>
+  <div class="eyebrow mt" data-ui="pastelink"></div>
+  <input type="url" id="vidLink" class="tin" placeholder="https://">
+  <button class="btn btn-pri" id="vidLinkSave" data-ui="addlink"></button>
+  <button class="btn btn-ghost danger" id="vidDel" data-ui="removevid"></button>
+  <button class="btn btn-ghost" id="vidClose" data-ui="close"></button>
+</div>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/data-core.js"></script>
+<script src="js/data-drinks.js"></script>
+<script src="js/anim.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

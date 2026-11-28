@@ -1,0 +1,19 @@
+{
+  "name": "Barista Quest — DryBoost",
+  "short_name": "Barista Quest",
+  "description": "Barista training for a coffee trike: 28-day program, shot coach, steam timer, latte-art ladder, photo progress and a 55-drink menu. English and Arabic.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14100E",
+  "theme_color": "#14100E",
+  "lang": "en",
+  "dir": "auto",
+  "categories": ["education", "food", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
