@@ -1,6 +1,6 @@
 /* Barista Quest service worker.
    Bump CACHE when you change any file, or phones keep serving the old version. */
-var CACHE = 'barista-quest-v3';
+var CACHE = 'barista-quest-v4';
 
 var SHELL = [
   './',

@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.kamal.baristaquest'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.kamal.baristaquest"
+        minSdk 29
+        targetSdk 34
+        // every cloud build gets a higher number, so a new APK installs over the old one and keeps your data
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+    }
+
+    signingConfigs {
+        release {
+            // Fixed key: keep this file, or Android refuses to install the next APK over this one.
+            // This repository is public, so treat this key as public too: it is only here to make
+            // one sideloaded app updatable. Never reuse it for Play Store or for another app.
+            storeFile file('baristaquest.keystore')
+            storePassword 'barista2026'
+            keyAlias 'baristaquest'
+            keyPassword 'barista2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    // WebViewAssetLoader: serves the bundled page over https so IndexedDB works
+    implementation 'androidx.webkit:webkit:1.11.0'
+    // FileProvider: hands the camera a place to write the photo
+    implementation 'androidx.core:core:1.13.1'
+}

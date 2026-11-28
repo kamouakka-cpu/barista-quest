@@ -735,12 +735,19 @@ $('expBtn').onclick=function(){
     var payload={app:'barista-quest',v:1,at:Date.now(),state:S,photos:list};
     var json=JSON.stringify(payload);
     try{
-      var blob=new Blob([json],{type:'application/json'});
-      var url=URL.createObjectURL(blob);
+      var url,revoke=null;
+      if(inApk()){
+        /* A WebView cannot read a blob: URL from its download hook, so hand it a data: URL
+           the Android side can decode and write to the Downloads folder. */
+        url='data:application/json;base64,'+btoa(unescape(encodeURIComponent(json)));
+      }else{
+        var blob=new Blob([json],{type:'application/json'});
+        url=URL.createObjectURL(blob);revoke=url;
+      }
       var a=document.createElement('a');
       a.href=url;a.download='barista-quest-backup.json';
       document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(url);if(a.parentNode)a.parentNode.removeChild(a);},1500);
+      setTimeout(function(){if(revoke)URL.revokeObjectURL(revoke);if(a.parentNode)a.parentNode.removeChild(a);},1500);
       sfx('done');toast(t('exportok'));
     }catch(e){sfx('err');toast(t('exportblocked'));}
   }).catch(function(){sfx('err');toast(t('exportblocked'));});
@@ -766,7 +773,7 @@ $('impInput').onchange=function(){
 };
 
 /* ================= install / offline / updates ================= */
-var APP_VERSION='1.2.0';
+var APP_VERSION='1.3.0';
 var deferredPrompt=null;
 
 window.addEventListener('beforeinstallprompt',function(e){
@@ -786,7 +793,12 @@ $('installBtn').onclick=function(){
 
 window.addEventListener('offline',function(){toast(t('offline'));});
 
-if('serviceWorker' in navigator && location.protocol!=='file:'){
+/* true when the page is the copy bundled inside the Android APK */
+function inApk(){return location.hostname==='appassets.androidplatform.net';}
+
+/* No service worker inside the APK: every file is already on the phone, and sw.js
+   is not bundled, so registering it would only fail. */
+if('serviceWorker' in navigator && location.protocol!=='file:' && !inApk()){
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').then(function(reg){
       reg.addEventListener('updatefound',function(){

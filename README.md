@@ -61,6 +61,33 @@ you've photographed most, so you can see a month of progress side by side.
 
 ---
 
+## Two ways to use it
+
+**As a web app** — https://kamouakka-cpu.github.io/barista-quest/ — installs to the home
+screen and works offline through the service worker.
+
+**As an Android APK** — every push to `main` builds a signed `BaristaQuest.apk` into
+[Releases](../../releases) via GitHub Actions. The APK bundles the same web app, so there is
+only one copy to edit: the workflow copies the root files into `app/src/main/assets/` at
+build time (that folder is generated, never committed).
+
+Inside the APK the page is served over `https://appassets.androidplatform.net/` rather than
+`file://`. A `file://` page has an opaque origin where IndexedDB — which holds the photos and
+video clips — is unreliable; a real https origin behaves like a browser. The APK also adds a
+camera option to the photo picker, which a plain WebView does not offer, and writes the
+Settings backup into the phone's Downloads folder.
+
+**They are separate installs with separate storage.** Photos taken in the APK do not appear
+in the website version and vice versa. Pick one and stay with it.
+
+### The signing key
+
+`app/baristaquest.keystore` is committed on purpose, and this repository is public, so treat
+that key as public. It exists only so one sideloaded app can be updated in place; Android
+refuses an update signed by a different key. Never reuse it for Play Store or another app.
+To make it private instead, move the keystore and its password into GitHub Secrets and have
+the workflow write the file before the build.
+
 ## Running it
 
 It is a static site. No build step, no dependencies, no server code.
@@ -145,8 +172,9 @@ exists.
 
 ## Changing the app
 
-After editing any file, **bump `CACHE` in `sw.js`** (`barista-quest-v1` → `-v2`).
-Otherwise phones that already installed it keep serving the old cached version.
+After editing any file, **bump `CACHE` in `sw.js`** (`barista-quest-v3` → `-v4`).
+Otherwise phones that already installed the web app keep serving the old cached version.
+The APK does not use the service worker, so it picks changes up on the next build.
 
 ## What only works on GitHub Pages
 

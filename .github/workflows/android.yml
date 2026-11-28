@@ -1,0 +1,54 @@
+name: Build Barista Quest APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The web app lives at the repository root so GitHub Pages can serve it.
+      # Copy it into the APK's assets at build time, so there is only ever one copy to edit.
+      # sw.js is deliberately left out: the service worker exists to cache files over the
+      # network, and inside the APK every file is already on the phone.
+      - name: Stage the web app into app assets
+        run: |
+          rm -rf app/src/main/assets
+          mkdir -p app/src/main/assets
+          cp -r index.html manifest.json css js icons app/src/main/assets/
+          echo "--- bundled into the APK ---"
+          find app/src/main/assets -type f | sort
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename
+        run: cp app/build/outputs/apk/release/app-release.apk BaristaQuest.apk
+
+      - name: Publish download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Barista Quest v1.${{ github.run_number }}
+          files: BaristaQuest.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BaristaQuest-apk
+          path: BaristaQuest.apk

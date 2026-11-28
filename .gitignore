@@ -13,3 +13,10 @@ desktop.ini
 node_modules/
 .cache/
 *.log
+
+# built by the APK workflow, never committed
+app/src/main/assets/
+build/
+.gradle/
+*.apk
+local.properties
