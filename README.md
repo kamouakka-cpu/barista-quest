@@ -77,6 +77,19 @@ video clips — is unreliable; a real https origin behaves like a browser. The A
 camera option to the photo picker, which a plain WebView does not offer, and writes the
 Settings backup into the phone's Downloads folder.
 
+### The daily reminder
+
+APK only. One notification a day at a time you choose, carrying that day's mission
+("Day 12 — Kill the hiss"). The page passes the text to the native side whenever it opens or
+you finish a day, so the notification always matches where you are in the 28 days.
+
+A web page cannot wake a phone at a set time without a push server, so in the browser the
+reminder controls stay hidden rather than pretending to work.
+
+Android has no repeating exact alarm that survives Doze, so `Reminder` keeps one alarm for
+the next occurrence and sets the following one when it fires. `BootReceiver` re-arms it after
+a restart, an app update or a clock change, because alarms do not survive those.
+
 **They are separate installs with separate storage.** Photos taken in the APK do not appear
 in the website version and vice versa. Pick one and stay with it.
 
@@ -123,6 +136,13 @@ js/data-core.js       lessons, 28-day program, art ladder, seasons, reference ca
 js/data-drinks.js     the 55 drinks
 js/anim.js            pour trainer, drink build animation, confetti
 js/app.js             all logic: state, XP, coach, timer, photos, video, sound, rendering
+
+app/src/main/java/com/kamal/baristaquest/
+  MainActivity.java   the WebView, asset serving, file/camera picker, downloads
+  Bridge.java         what the page can call, as window.BQNative
+  Reminder.java       the daily notification and its alarm
+  AlarmReceiver.java  fires it, then arms tomorrow's
+  BootReceiver.java   re-arms after restart, update or clock change
 
 A streak counts consecutive days: completing a day only extends it if the previous
 completed day was yesterday, and it resets to 0 when the app is opened after a gap.

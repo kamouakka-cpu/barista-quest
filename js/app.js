@@ -4,7 +4,8 @@
 /* ================= state ================= */
 var KEY='bq_dryboost_v2';
 var S={xp:0,day:1,doneDays:[],lastDone:null,streak:0,shots:[],perfect:0,pours:0,photoCount:0,
-       art:{blob:0,monk:0,heart:0,rose:0,tulip:0},lang:'en',snd:1,vids:{}};
+       art:{blob:0,monk:0,heart:0,rose:0,tulip:0},lang:'en',snd:1,vids:{},
+       rem:{on:0,h:7,m:30}};
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)if(o.hasOwnProperty(k))S[k]=o[k];}}catch(e){}
 var saveFailed=false;
 function save(){
@@ -138,7 +139,7 @@ $('doneBtn').onclick=function(){
   if(S.doneDays.indexOf(S.day)<0)S.doneDays.push(S.day);
   S.streak=(S.lastDone===yesterdayKey())?S.streak+1:1;
   S.lastDone=todayKey();if(S.day<28)S.day++;
-  sfx('done');addXP(50,t('xpday'),'done');save();renderToday();
+  sfx('done');addXP(50,t('xpday'),'done');save();renderToday();pushReminder();
 };
 
 /* ================= lessons ================= */
@@ -628,7 +629,7 @@ function applyLang(){
 function renderAll(){
   renderLv();renderToday();renderModules();renderCard();renderShot();renderLog();
   renderCues();renderLadder();renderChips();renderDrinks();renderPhTypes();renderGallery();
-  renderPatChips();
+  renderPatChips();renderReminder();
   if(player){player.stop();player.pattern(curPat);setPlayLabel(false);}
   stopSteam();
 }
@@ -772,8 +773,53 @@ $('impInput').onchange=function(){
   fr.readAsText(f);
 };
 
+/* ================= daily reminder (APK only) ================= */
+/* The native side is only there inside the APK; in a browser these controls stay hidden,
+   because a web page cannot wake a phone at a set time without a push server. */
+function native(){try{return (typeof BQNative!=='undefined')?BQNative:null;}catch(e){return null;}}
+
+function remText(){
+  var d=Math.min(S.day,28),m=DAYS[d-1];
+  return {title:(L()==='ar'?('اليوم '+d+' — '):('Day '+d+' — '))+tx(m.t), body:tx(m.b[0])};
+}
+function pushReminder(){
+  var n=native();if(!n)return;
+  try{
+    var x=remText();
+    n.setReminder(!!S.rem.on,S.rem.h|0,S.rem.m|0,x.title,x.body);
+  }catch(e){}
+}
+function clock(h,m){return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+function renderReminder(){
+  var n=native();
+  if(!n){$('remRow').style.display='none';$('remTimeRow').style.display='none';return;}
+  $('remRow').style.display='';
+  $('remTimeRow').style.display=S.rem.on?'':'none';
+  $('remClock').textContent=clock(S.rem.h|0,S.rem.m|0);
+  document.querySelectorAll('#remTog button').forEach(function(b){
+    b.classList.toggle('sel',b.dataset.v===String(S.rem.on?1:0));
+  });
+  var hint='';
+  try{if(S.rem.on&&n.exactAllowed&&!n.exactAllowed())hint=t('remapprox');}catch(e){}
+  $('remHint').textContent=hint;
+}
+document.querySelectorAll('#remTog button').forEach(function(b){
+  b.onclick=function(){
+    S.rem.on=b.dataset.v==='1'?1:0;save();sfx('tap');
+    renderReminder();pushReminder();
+    toast(S.rem.on?t('reminderset')+' · '+clock(S.rem.h|0,S.rem.m|0):t('reminderoff'));
+  };
+});
+function bumpRem(step){
+  var total=((S.rem.h|0)*60+(S.rem.m|0)+step+1440)%1440;
+  S.rem.h=Math.floor(total/60);S.rem.m=total%60;
+  save();sfx('tap');renderReminder();pushReminder();
+}
+$('remDn').onclick=function(){bumpRem(-15);};
+$('remUp').onclick=function(){bumpRem(15);};
+
 /* ================= install / offline / updates ================= */
-var APP_VERSION='1.3.0';
+var APP_VERSION='1.4.0';
 var deferredPrompt=null;
 
 window.addEventListener('beforeinstallprompt',function(e){
@@ -817,4 +863,6 @@ document.addEventListener('click',function once(){initAudio();document.removeEve
 normalizeStreak();
 applyLang();
 loadPhotos();
+/* keep the notification text in step with today's mission */
+pushReminder();
 })();

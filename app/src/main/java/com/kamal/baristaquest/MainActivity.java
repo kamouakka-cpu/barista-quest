@@ -1,7 +1,9 @@
 package com.kamal.baristaquest;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -33,6 +35,9 @@ import java.io.OutputStream;
  */
 public class MainActivity extends Activity {
 
+    /** Read by Reminder: no notification while the user is already looking at the app. */
+    static volatile boolean foreground = false;
+
     private static final String ORIGIN = "https://appassets.androidplatform.net";
     private static final int FILE_REQ = 42;
 
@@ -44,6 +49,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Reminder.ensureChannel(this);
 
         loader = new WebViewAssetLoader.Builder()
                 .setDomain("appassets.androidplatform.net")
@@ -96,7 +102,13 @@ public class MainActivity extends Activity {
         // on its own, so write it into the phone's Downloads folder ourselves.
         web.setDownloadListener((url, agent, disposition, mime, size) -> saveDownload(url));
 
+        web.addJavascriptInterface(new Bridge(this), "BQNative");
         web.loadUrl(ORIGIN + "/index.html");
+
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+        }
     }
 
     /** Writes a data: URL the page asked to download into Downloads/BaristaQuest. */
@@ -217,11 +229,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        foreground = true;
         if (web != null) web.onResume();
     }
 
     @Override
     protected void onPause() {
+        foreground = false;
         if (web != null) web.onPause();
         super.onPause();
     }
